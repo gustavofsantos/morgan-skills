@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "morgan": {
+      "command": "morgan",
+      "args": ["mcp"]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "morgan-skills",
+  "owner": { "name": "Gustavo Santos" },
+  "plugins": [
+    {
+      "name": "morgan",
+      "source": "./",
+      "description": "Morgan boards, notes and lines in Claude Code, over Morgan's local MCP server."
+    }
+  ]
+}
