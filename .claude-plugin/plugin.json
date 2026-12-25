@@ -1,10 +1,18 @@
 {
   "name": "morgan",
-  "version": "0.1.0",
-  "description": "Use Morgan, the local app of boards (quadros) with notes and lines, from Claude Code: read your boards, lay out ideas on a whiteboard, and track work on a taskboard.",
-  "author": { "name": "Gustavo Santos" },
+  "version": "0.2.0",
+  "description": "Use Morgan Issues, the local issue tracker for you and your agents, from Claude Code: work on an issue, file a plan as issues, and ask and get answers through the `mi` command.",
+  "author": {
+    "name": "Gustavo Santos"
+  },
   "homepage": "https://github.com/gustavofsantos/morgan-skills",
   "repository": "https://github.com/gustavofsantos/morgan-skills",
   "license": "Apache-2.0",
-  "keywords": ["morgan", "whiteboard", "taskboard", "notes", "mcp"]
+  "keywords": [
+    "morgan",
+    "issues",
+    "tasks",
+    "kanban",
+    "cli"
+  ]
 }
