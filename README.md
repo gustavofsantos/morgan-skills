@@ -1,29 +1,30 @@
 # Morgan for Claude Code
 
-A Claude Code plugin for [Morgan](https://github.com/gustavofsantos/morgan), the local app of boards
-(quadros) with notes and lines. It connects Claude Code to Morgan's MCP server and teaches it how to
-use it well.
+A Claude Code plugin for [Morgan Issues](https://github.com/gustavofsantos/morgan), the local issue
+tracker of Morgan V4. It teaches Claude Code to use the `mi` command. There is no MCP server.
 
 | Part | What it does |
 | --- | --- |
-| `.mcp.json` | Starts `morgan mcp`, which talks to the local Morgan daemon. Data never leaves the computer. |
-| `skills/morgan` | Read boards, write tokens, plain-text notes, whiteboard vs taskboard. Loads when you talk about boards. |
-| `/morgan:board [topic]` | Lays out the current discussion as notes and lines on a whiteboard. |
-| `/morgan:tasks [board]` | Puts a plan on a taskboard and moves cards as the work goes. |
+| `skills/morgan` | Read boards and issues, write tokens, ask the person and wait. Loads when you talk about issues. |
+| `/morgan:work <issue>` | Picks up an issue, does it, and keeps it up to date. |
+| `/morgan:tasks [board]` | Files a plan as issues. |
 
 ## Install
 
-Morgan must be installed and `morgan` on your `PATH` (the macOS cask links it; the Linux packages put
-it in `/usr/bin`). Check with `morgan --version`.
+Install Morgan Issues first, from a clone of its repository, with `make install`. Check that agents
+find it with `mi --version`.
 
 ```
 /plugin marketplace add gustavofsantos/morgan-skills
 /plugin install morgan@morgan-skills
 ```
 
-If you added Morgan's MCP server by hand before (`claude mcp add morgan -- morgan mcp`), remove it:
-`claude mcp remove morgan`. Otherwise its tools appear twice, as two connections, and a write token
-from one is refused on the other.
+## Coming from Morgan 0.3.x
+
+Version 0.2.0 of this plugin is only for Morgan Issues. It no longer starts `morgan mcp`, and it has
+nothing about whiteboards, notes or lines; `/morgan:board` is gone. The 0.3.x app keeps working: to
+keep an agent connected to it, add its server by hand with
+`claude mcp add --scope user morgan -- morgan mcp`. Tasks are not imported into Morgan Issues.
 
 ## Develop
 

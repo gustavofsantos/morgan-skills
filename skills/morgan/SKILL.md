@@ -1,86 +1,101 @@
 ---
 name: morgan
-description: How to read and change the person's Morgan boards (quadros) with the Morgan MCP tools (read, search, boards_list, token_acquire, note_create, line_create, note_move, …). Use this whenever the person mentions Morgan, a board or quadro, a whiteboard or taskboard, a note or nota on a board, a morgan:// address, or asks to "put this on a board", "check my board", "move the card", even when they don't name Morgan.
+description: How to read and write issues in Morgan Issues, the person's local issue tracker, with the `mi` command. Use this whenever the person mentions Morgan, an issue key such as MOR-12, an mi:// address, one of their Morgan boards, or asks to file, check, comment on or move an issue there, even when they don't name Morgan.
 ---
 
-# Working with Morgan
+# Working with Morgan Issues
 
-Morgan is a local app of **boards** with **notes** and **lines**, for one person thinking. You reach
-it through the Morgan MCP server; Morgan has no agent of its own, so you are the agent. Everything you
-write shows up in the app under your client's name, and the person can Undo or Revert it. Write as a
-guest on someone's desk: small, legible, easy to take back.
+Morgan Issues is a local issue tracker for one person and their agents. The person uses the app; you
+use `mi`. Everything you write is signed with the name you ask for, and the person reads it in the
+app.
 
-Tools are named here by their bare name (`read`, `token_acquire`); in your tool list they carry a
-prefix such as `mcp__morgan__` or `mcp__plugin_morgan_morgan__`. Use **one** Morgan server for a whole
-piece of work: a write token works only on the connection that got it, so acquiring through one
-server and writing through another is refused.
+`mi --help`, and `--help` on any subcommand, is the reference for the installed version. Trust it over
+this file when they disagree. If `mi` is not found, or its help doesn't say "Issues and boards from
+the command line", say so instead of working around it: it may be another program with the same name.
 
 ## The model
 
-- **Board** (quadro): a `title` and a `layout`, fixed at creation:
-  - `whiteboard`: notes placed freely by `x`, `y`, joined by lines.
-  - `taskboard`: columns of cards. The columns and their ids come from `read` of the board.
-- **Note** (nota): plain text, one of 7 colors (`yellow`, `orange`, `pink`, `purple`, `blue`,
-  `green`, `graphite`), a position and size. On a taskboard a note is a card in a column.
-- **Line** (linha): joins two notes on the same board. Straight, no label, at most one per pair.
-- **Address**: every item is `morgan://<kind>/<id>`, kind `board`, `note`, `line` or `change`.
-  Tools take and return addresses; quote them back to the person when you mention an item.
+- **Board**: columns in the order work flows. It can say what it is for and when to create an issue
+  there.
+- **Column**: has rules in words (`purpose`, `enter_when`, `leave_when`) for you to follow. Two are
+  enforced: `requires_comment`, and `agents_can_move_here: false`.
+- **Issue**: `MOR-1`. It has a title, a Markdown description, a priority (urgent, high, medium, low,
+  none), comments, history, relations to other issues and maybe a **project**.
+- **Project**: what an issue is about, maybe with repositories.
+- **Address**: `mi://issue/MOR-1`, `mi://board/tasks`. The person copies these from the app to point
+  you at something; `mi` takes them where it takes a key or a board.
 
-## Read before you write
+Boards, columns, rules and relation types are the person's own and change from one person to the next.
+Never assume a column or a board exists, or what it means: read it and follow what it says.
 
-1. Find the board: `boards_list` (most recently used first) or `search` with words from its title or
-   notes. Search ignores case and accents and matches all words.
-2. `read` the board's address. It returns its notes, lines and, on a taskboard, its columns. Read
-   before you change anything, so you build on what is there instead of duplicating it.
-3. If several boards could match, ask which one instead of guessing.
+## Reading
 
-## Write in one piece of work
+Reading needs no token.
 
-Every write to a board needs that board's write token. The token groups what you do into one **work**
-the person sees and can undo at once.
+```sh
+mi board list               # each board: its purpose and when to create there
+mi board show tasks         # columns in order, their ids and rules, and their cards
+mi issue show MOR-12        # description, relations, comments and history
+mi issue search "arrow"     # words in the title, description or comments
+mi project list             # project ids
+mi relation list            # the words `mi issue relate` takes
+```
 
-1. `token_acquire` with the `board`. Pass `notes` with the notes you plan to change, so they are held
-   for you from the start. Creating a board (`boards_create`) needs no token.
-2. Pass `token` on every write: `note_create`, `note_update`, `line_create`, `note_move`,
-   `note_send`, `archive`.
-3. `token_release` when you finish, and also when you stop early or a write fails. An unreleased
-   token holds the notes until it lapses after 10 minutes without a write.
+Output is short text. `--json` gives the full reply when you need to parse it.
 
-Other agents may work on the same board. The token holds notes, not the board: notes you asked for,
-created or changed. If another agent holds a note you need, the request is refused. Tell the person
-which note is busy; don't retry in a loop. The person at the app never needs a token and is never
-blocked.
+## Writing
 
-## Writing notes
+Ask for a token, pass it on every write, give it back when you stop.
 
-- Plain text only: no markdown, no bullets with `*`, no `#` headings. The **first line works as the
-  title**, so make it short and meaningful; details go on the following lines.
-- One idea per note. Several short notes joined by lines read better than one long note.
-- On a whiteboard, leave out `x` and `y` and the note goes below the others. Give positions only when
-  the layout carries meaning (columns of related ideas, a left-to-right flow). New notes are about
-  260 × 64; leave room, about 300 apart horizontally and 120 vertically.
-- On a taskboard, pass `column` (the column id from `read`); the card goes to the top of it. Use
-  `note_move` with `column` and an optional `position` (0 is the top) to move a card.
-- `note_send` takes a note off a whiteboard and puts it at the top of a taskboard's first column,
-  with its lines, in one change. Use the **whiteboard's** token.
-- Your new notes show in blue in the app until the person edits them; don't set `color` just to mark
-  them as yours. Use color only when it means something the person asked for.
-- `archive` removes a board, note or line. The person can undo it, but say plainly what you removed.
+```sh
+mi token request --name "arrow-fixer" MOR-12    # or a board: tasks
+mi issue comment MOR-12 "Found the cause: the curve ignores the zoom." --token <token>
+mi token release <token>
+```
 
-## Reporting back
+- **Name** yourself after the work you are doing. A name already in use is refused: pick another.
+- A token is for **one board**. Ask for an issue when you work on that issue, so no other agent writes
+  it meanwhile; ask for the board when you file several.
+- The token also holds every issue you write. It **expires after 10 minutes without a write**, and
+  when the daemon restarts. Ask for a new one if it is refused.
+- Another agent holding the issue is not an error to get around. Say who holds it and stop, or work on
+  something else.
+- A token is one value in your shell. `mi` can't keep it for you: copy it from the reply into the next
+  commands.
 
-After writing, tell the person in one or two lines what you did and where: the board's title and
-address, how many notes and lines you added or changed. They will see it in the app, so don't repeat
-the content of every note.
+```sh
+mi issue create --board tasks --title "Arrows ignore the zoom" --description "..." --priority high --token <token>
+mi issue create --parent MOR-12 --title "Cover it with a test" --token <token>   # a subtask
+mi issue edit MOR-12 --priority urgent --token <token>
+mi issue move MOR-12 <column-id> --comment "Why it moves" --token <token>
+mi issue relate MOR-13 depends-on MOR-12 --token <token>
+mi issue archive MOR-13 --token <token>                                          # `restore` undoes it
+```
 
-## Example
+Comments and descriptions are Markdown. For more than one line, pass them as
+`"$(cat <<'EOF' … EOF)"` so the shell leaves backticks and `$` alone. `--description` replaces the
+whole description, so `mi issue show` first and keep what the person wrote.
 
-The person: "Coloca no quadro da liquidação as ideias que discutimos para a política de devoluções."
+Before moving an issue, `mi board show` the board and read the column's rules. A column with
+`agents_can_move_here: false` is the person's to fill: leave the issue where it is and say in a
+comment that it is ready. Deleting issues and changing boards, columns, projects and relation types
+are also theirs; don't look for a way around.
 
-1. `search` "liquidação" → `morgan://board/…` "Lançamento da liquidação de verão".
-2. `read` it; there is already a note "Política de devoluções".
-3. `token_acquire` with that board and the existing note's address.
-4. `note_create` three notes, e.g. "Prazo de 30 dias\nPara itens da liquidação, igual ao resto da loja".
-5. `line_create` from "Política de devoluções" to each new note.
-6. `token_release`, then: "Adicionei 3 notas ligadas a 'Política de devoluções' no quadro Lançamento
-   da liquidação de verão (morgan://board/…)."
+## Asking the person something
+
+Comment the question with ready answers. They show as buttons in the app. Then wait; waiting needs no
+token.
+
+```sh
+mi issue comment MOR-12 "Keep the old addresses working?" --answer "Keep" --answer "Drop" --token <token>
+# ✓ Comment c14 added by arrow-fixer, with 2 answers as buttons
+mi issue wait MOR-12 --after c14 --timeout 9m
+```
+
+At most 5 answers of up to 80 characters each. `--answer` also works with `mi issue move … --comment`,
+when the column that holds questions is somewhere else on the board. Always pass `--after` with the
+comment's id, so a quick reply is not missed.
+
+`wait` returns on the person's click or comment and **exits 2** if the time runs out. Give the shell
+call a timeout longer than `--timeout` (or run it in the background); to keep waiting, run it again.
+After a long wait, ask for a new token.

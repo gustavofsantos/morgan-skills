@@ -5,7 +5,7 @@
     {
       "name": "morgan",
       "source": "./",
-      "description": "Morgan boards, notes and lines in Claude Code, over Morgan's local MCP server."
+      "description": "Morgan Issues in Claude Code, over the local `mi` command."
     }
   ]
 }

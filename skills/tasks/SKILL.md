@@ -1,34 +1,26 @@
 ---
 name: tasks
-description: Track work on a Morgan taskboard: turn a plan into cards in columns, and move cards as the work goes. Use when the person asks to put a plan or to-do list on a taskboard, to update a taskboard, to move a card, or runs /morgan:tasks with an optional board title.
-argument-hint: "[taskboard title]"
+description: File a plan, to-do list or the outcome of a discussion as issues in Morgan. Use when the person asks to turn something into issues or tasks in Morgan, to "put this on the board", or runs /morgan:tasks with an optional board or issue.
+argument-hint: "[board, or parent issue]"
 ---
 
-# Work from a taskboard
+# Turn it into issues
 
-Keep a Morgan taskboard in step with the work. Follow the `morgan` skill for the tools, tokens and
-note rules; this skill is about cards and columns.
+Follow the `morgan` skill for the commands and tokens. This skill is about shaping the issues.
 
 Arguments: $ARGUMENTS
 
-## Set up
+1. **Pick the board** from the arguments, or with `mi board list`, going by what each board is for and
+   when to create there. If two could fit, ask.
+2. **Look before filing:** `mi board show` it and `mi issue search` the main words. Update or comment
+   on an issue that already covers something instead of filing it again.
+3. **Shape them.** One issue per thing the person would tick off. The title says the outcome; the
+   description says why, and how to know it is done, in a few lines. A large plan is one parent issue
+   with subtasks (`--parent`). Set a priority only when the person gave one.
+4. **Write:** one `mi token request` for the board, the `mi issue create` calls in the order the work
+   goes, then `mi issue relate A depends-on B` only where one really waits for the other. Give the
+   token back.
+5. **Report** the keys and titles in a few lines.
 
-1. Find the taskboard: `search` for the title in the arguments, or `boards_list`. `read` it to learn
-   its columns and their ids, and the cards already there. Use the column ids from `read`; never
-   guess them.
-2. If there is none and the person wants one, `boards_create` with layout `taskboard`.
-3. To add a plan: one card per task a person would tick off, the first line an action ("Revisar
-   política de devoluções"), detail on the next lines. Skip cards that already exist; `read` first.
-   `note_create` with `column` puts a card at the top of that column, so create them in reverse order
-   when the order matters.
-
-## While working
-
-- When you start a task that has a card, move it with `note_move` to the column that means "doing",
-  and to the "done" column when it is finished. Work out which column is which from their names.
-- To pick a note up from a whiteboard into a taskboard, use `note_send` with the whiteboard's token.
-- Hold the cards you will move: pass them in `notes` to `token_acquire`. Release the token when you
-  stop, even if you mean to come back later; acquiring again is cheap.
-
-Report briefly what moved or was added, with the board's address. Don't rewrite or archive the
-person's cards unless they ask.
+Put them on a project (`--project`, ids from `mi project list`) when it is clear which one they are
+about.
